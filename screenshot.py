@@ -4,7 +4,7 @@ import numpy as np
 import os
 from datetime import datetime
 
-OUTPUT_FOLDER = "raw_screenshots"
+OUTPUT_FOLDER = "raw_images"
 
 def take_screenshot():
     # Créer le dossier s'il n'existe pas

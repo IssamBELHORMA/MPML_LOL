@@ -147,16 +147,19 @@ def detect_minimap_v8_elite(zone, global_h):
     return None
 
 def process_folders():
+    # On s'assure que le dossier de destination global existe
+    if not os.path.exists(OUTPUT_ROOT):
+        os.makedirs(OUTPUT_ROOT)
+
     for root, dirs, files in os.walk(INPUT_ROOT):
         bmp_files = [f for f in files if f.lower().endswith('.bmp')]
-        if not bmp_files: continue
-            
-        target_dir = os.path.join(OUTPUT_ROOT, os.path.relpath(root, INPUT_ROOT))
-        if not os.path.exists(target_dir): os.makedirs(target_dir)
+        if not bmp_files:
+            continue
 
         for filename in bmp_files:
             img = cv2.imread(os.path.join(root, filename))
-            if img is None: continue
+            if img is None:
+                continue
             
             h_orig, w_orig = img.shape[:2]
             cs_h, cs_w = min(C_SIZE, h_orig), min(C_SIZE, w_orig)
@@ -175,11 +178,8 @@ def process_folders():
                 res = detect_minimap_v8_elite(zone, h_orig)
                 if res:
                     x, y, w, h = res
-                    # On retourne sur l'IMAGE ORIGINALE sans la limite de C_SIZE
                     abs_x, abs_y = off_x + x, off_y + y
                     
-                    # Extension optionnelle : on prend 5px de plus pour le bord noir
-                    # sans risquer de faux positif de détection
                     ext = 5 
                     y1, y2 = max(0, abs_y - ext), min(h_orig, abs_y + h + ext)
                     x1, x2 = max(0, abs_x - ext), min(w_orig, abs_x + w + ext)
@@ -189,7 +189,8 @@ def process_folders():
                     break 
 
             if final_crop is not None:
-                cv2.imwrite(os.path.join(target_dir, filename), final_crop)
+                output_path = os.path.join(OUTPUT_ROOT, filename)
+                cv2.imwrite(output_path, final_crop)
                 print(f"Success [{found_corner}] {final_crop.shape[1]}x{final_crop.shape[0]} : {filename}")
             else:
                 print(f"ECHEC : {filename}")
